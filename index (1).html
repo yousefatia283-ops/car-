@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUTO YOUSEF</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070505;color:#fff;font-family:Cairo,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;background:#2a2525;border:0;padding:9px 14px;cursor:pointer}
+header{position:sticky;top:0;z-index:2;background:#070505;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px}
+.logo{font-size:20px;letter-spacing:.2em;direction:ltr;margin-inline-end:auto}button.on{background:#c42a2a}
+section{padding:18px 20px}h2{font-weight:400;border-bottom:1px solid #2a2424;padding-bottom:6px;margin-bottom:12px}h2 small,.mut{color:#a89c9c;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.car{background:#342c2c;text-align:right;padding:0}.car .ph{height:140px}.car div+div{padding:10px 12px}
+.ph{display:grid;place-items:center;background:#0b0a0a;color:#a89c9c;font-size:12px;text-align:center;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+b{display:block;font-weight:400}
+dialog{width:min(900px,95vw);max-height:92vh;background:#141111;color:#fff;border:0;padding:16px;margin:auto}dialog::backdrop{background:#000c}
+dialog[open]{animation:o .6s ease-out}@keyframes o{from{clip-path:circle(0)}to{clip-path:circle(100%)}}
+dialog .ph{height:min(52vh,460px);margin:10px 0}dialog .ph img{object-fit:contain}nav{display:flex;gap:6px;flex-wrap:wrap}a{color:inherit}
+.tel,.wa{padding:9px 14px;background:#2a2525;text-decoration:none}.wa{background:#1f8f4e}dialog .wa{display:inline-block;margin-top:10px}
+</style></head><body>
+<header><div class="logo">AUTO YOUSEF</div><a class="tel" dir="ltr" href="tel:+201287969828">📞 01287969828</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/201287969828?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%8A%20%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9">واتساب للشراء</a><input id="q" placeholder="دوّر على شركة أو عربية"><select id="country"><option value="">كل الدول</option></select><button id="snd">🔊 الصوت</button><button id="ev">كهربا بس</button></header>
+<main></main><dialog></dialog>
+<script>
+// بلد:شركة=موديل,موديل;...   (* = كهربا)
+const DATA=`ألمانيا:Mercedes-Benz=Mercedes-Benz C-Class,Mercedes-Benz S-Class;BMW=BMW 3 Series,BMW M4;Audi=Audi A4,Audi Q7;Volkswagen=Volkswagen Golf GTI,Volkswagen Tiguan;Porsche=Porsche 911 GT3,Porsche Taycan*;Opel=Opel Astra,Opel Corsa;Smart=Smart Fortwo,Smart #1*;Maybach=Maybach 57 and 62,Mercedes-Maybach;MAN=MAN TGX,MAN TGS
+اليابان:Toyota=Toyota Corolla,Toyota GR Supra,Toyota Land Cruiser;Lexus=Lexus ES,Lexus LX;Nissan=Nissan Sunny,Nissan Sentra,Nissan GT-R,Nissan Leaf*;Infiniti=Infiniti Q50,Infiniti QX60;Honda=Honda Civic,Honda CR-V;Acura=Acura Integra,Acura NSX;Mazda=Mazda3,Mazda CX-5;Mitsubishi=Mitsubishi Lancer,Mitsubishi Pajero;Subaru=Subaru WRX,Subaru Forester;Suzuki=Suzuki Swift,Suzuki Jimny;Isuzu=Isuzu D-Max,Isuzu MU-X;Daihatsu=Daihatsu Terios,Daihatsu Rocky
+كوريا الجنوبية:Hyundai=Hyundai Elantra,Hyundai Tucson,Hyundai Ioniq 5 N*;Kia=Kia Sportage,Kia Sorento,Kia K4,Kia Seltos,Kia Carnival,Kia EV6*,Kia EV9*;Genesis=Genesis G80,Genesis GV80;SsangYong / KGM=SsangYong Tivoli,SsangYong Torres
+أمريكا:Ford=Ford Mustang,Ford F-Series;Chevrolet=Chevrolet Optra,Chevrolet Corvette;Cadillac=Cadillac CT5,Cadillac Escalade;GMC=GMC Sierra,GMC Yukon;Buick=Buick Enclave,Buick Encore;Chrysler=Chrysler 300,Chrysler Pacifica;Dodge=Dodge Charger,Dodge Durango;Jeep=Jeep Wrangler,Jeep Grand Cherokee;Lincoln=Lincoln Navigator,Lincoln Aviator;Tesla=Tesla Model 3*,Tesla Model Y*;Rivian=Rivian R1T*,Rivian R1S*;Lucid=Lucid Air*,Lucid Gravity*;RAM=Ram pickup,Ram ProMaster
+إيطاليا:Ferrari=Ferrari 12Cilindri,Ferrari Purosangue;Lamborghini=Lamborghini Revuelto,Lamborghini Urus;Maserati=Maserati GranTurismo,Maserati Grecale;Alfa Romeo=Alfa Romeo Giulia (2015),Alfa Romeo Stelvio;Fiat=Fiat 500,Fiat Tipo (2015);Abarth=Abarth,Fiat 124 Spider (2016);Lancia=Lancia Ypsilon,Lancia Delta;Pagani=Pagani Huayra,Pagani Utopia
+فرنسا:Peugeot=Peugeot 3008,Peugeot 508;Citroën=Citroën C3,Citroën C5 Aircross;Renault=Renault Clio,Renault Megane;DS=DS 4,DS 7;Bugatti=Bugatti Chiron,Bugatti Tourbillon;Alpine=Alpine A110 (2017),Alpine A290*
+بريطانيا:Rolls-Royce=Rolls-Royce Phantom,Rolls-Royce Cullinan;Bentley=Bentley Continental GT,Bentley Bentayga;Aston Martin=Aston Martin DB12,Aston Martin Vantage;McLaren=McLaren 750S,McLaren Artura;Lotus=Lotus Emira,Lotus Eletre*;Land Rover=Land Rover Defender,Land Rover Discovery;Range Rover=Range Rover,Range Rover Sport;Jaguar=Jaguar F-Type,Jaguar F-Pace;Mini=Mini Hatch,Mini Countryman;Morgan=Morgan Plus Four,Morgan Super 3;Caterham=Caterham 7,Caterham 21
+السويد:Volvo=Volvo XC90,Volvo XC40;Polestar=Polestar 2*,Polestar 3*;Koenigsegg=Koenigsegg Jesko,Koenigsegg Gemera;Saab=Saab 9-3,Saab 9-5
+الصين:BYD=BYD Seal*,BYD Atto 3*;Geely=Geely Binyue,Geely Emgrand;Chery=Chery Arrizo 5,Chery Tiggo 8;Changan=Changan Eado,Changan Uni-T;GAC=Trumpchi GS3,Trumpchi GS8;Great Wall=Great Wall Pao,Great Wall Wingle;Haval=Haval H6,Haval Jolion;MG=MG 5,MG ZS,MG HS,MG 7,MG Cyberster*;NIO=Nio ET7*,Nio ES8*;XPeng=XPeng P7*,XPeng G6*;Zeekr=Zeekr 001*,Zeekr X*;Lynk & Co=Lynk & Co 01,Lynk & Co 03;Hongqi=Hongqi H9,Hongqi E-HS9*;JAC=JAC J7,JAC S4;BAIC=BAIC BJ40,Beijing X7;Dongfeng=Dongfeng Nammi 01*,Dongfeng Fengshen Yixuan;FAW=Bestune T77,Bestune B70;Jetour=Jetour X70,Jetour Dashing;Exeed=Exeed TXL,Exeed VX
+الهند:Tata=Tata Nexon,Tata Harrier;Mahindra=Mahindra Thar,Mahindra XUV700
+إسبانيا:SEAT=SEAT Ibiza,SEAT León;Cupra=Cupra Formentor,Cupra Born*
+التشيك:Škoda=Škoda Octavia,Škoda Kodiaq
+رومانيا:Dacia=Dacia Duster,Dacia Sandero
+كرواتيا:Rimac=Rimac Nevera*
+فيتنام:VinFast=VinFast VF 8*,VinFast VF 9*
+تركيا:Togg=Togg T10X*,Togg T10F*
+روسيا:Lada=Lada Vesta,Lada Niva;UAZ=UAZ Patriot,UAZ Hunter;Aurus=Aurus Senat,Aurus Komendant`;
+// أسعار مصر بالجنيه (أقل فئة) من مواقع أسعار، أكتوبر–ديسمبر 2026
+const EGP={'Toyota Corolla':1280000,'Nissan Sunny':820000,'Nissan Sentra':1050000,'MG 5':989990,'MG ZS':1165000,'MG HS':1550000,'MG 7':1775000,'MG Cyberster':2850000,'Kia Sportage':1850000,'Kia Sorento':3550000,'Kia K4':1550000,'Kia Seltos':1370000,'Kia Carnival':3850000,'Kia EV6':2350000,'Kia EV9':3750000,'Chery Arrizo 5':705000,'Chevrolet Optra':764900};
+// [حصان، محرك، سعر أمريكا]
+const SPEC={'Toyota Corolla':[120,'1.6L (مواصفات مصر)'],'Hyundai Elantra':[127.5,'1.6L (مواصفات مصر)'],'Porsche 911 GT3':[502,'4.0L flat-six',235800],'Porsche Taycan':[1019,'موتورين (Turbo GT)',243700],'Ferrari 12Cilindri':[819,'6.5L V12',472000],'BMW M4':[503,'3.0L I6 turbo',86400],'Toyota GR Supra':[382,'3.0L I6 turbo',57500],'Ford Mustang':[480,'5.0L V8 (GT)',46560],'Volkswagen Golf GTI':[241,'2.0L I4 turbo',35865],'Bugatti Chiron':[1479,'8.0L W16 turbo',3000000],'Lucid Air':[1234,'3 مواتير (Sapphire)',249000],'Hyundai Ioniq 5 N':[641,'موتورين',59900],'Tesla Model 3':[510,'موتورين (Performance)',54990],'Nissan Leaf':[214,'موتور واحد',29990],'Nissan GT-R':[565,'3.8L V6 turbo'],'Rimac Nevera':[1888,'4 مواتير'],'BYD Seal':[523,'موتورين (AWD)']};
+const $=s=>document.querySelector(s),brands=DATA.split('\n').flatMap(l=>{const[c,r]=l.split(':');return r.split(';').map(x=>{const[b,m]=x.split('=');return{c,b,cars:m.split(',').map(n=>({n:n.replace('*',''),e:n.endsWith('*'),b}))}})});
+const price=n=>EGP[n]?EGP[n].toLocaleString('en-US')+' جنيه':SPEC[n]?.[2]?'سعر أمريكا: $'+SPEC[n][2].toLocaleString('en-US'):'السعر في مصر لسه مش متضاف';
+const rank=c=>EGP[c.n]?1e12+EGP[c.n]:SPEC[c.n]?.[2]||0;
+const api=async(host,q)=>{const r=await fetch(`https://${host}/w/api.php?format=json&origin=*&action=query&${q}`);if(!r.ok)throw r.status;return r.json()};
+const FAIL='الصورة ماتحملتش.<br>نزّل الملف وافتحه في Chrome والنت شغال';
+const put=(box,src)=>{box.innerHTML=src?`<img src="${src}" alt="" loading="lazy">`:'مفيش صورة متاحة'};
+async function thumbs(sec){const boxes=[...sec.querySelectorAll('[data-t]')];try{const j=await api('en.wikipedia.org','redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&pilimit=50&titles='+encodeURIComponent(boxes.map(b=>b.dataset.t).join('|')));
+const map={};[...(j.query.normalized||[]),...(j.query.redirects||[])].forEach(r=>map[r.from]=r.to);const pages=Object.values(j.query.pages);
+boxes.forEach(b=>{let t=b.dataset.t;while(map[t]&&map[t]!==t)t=map[t];put(b,pages.find(p=>p.title===t)?.thumbnail?.source)})}catch{boxes.forEach(b=>b.innerHTML=FAIL)}}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);thumbs(e.target)}}),{rootMargin:'300px'});
+let ev=false;
+function render(){const q=$('#q').value.trim().toLowerCase(),co=$('#country').value,main=$('main');main.innerHTML='';
+brands.filter(x=>!co||x.c===co).forEach(x=>{const cars=x.cars.filter(c=>(!ev||c.e)&&(!q||(x.b+' '+c.n).toLowerCase().includes(q))).sort((a,b)=>rank(b)-rank(a));if(!cars.length)return;
+const s=document.createElement('section');s.innerHTML=`<h2>${x.b} <small>${x.c}</small> <button class="all">كل الموديلات</button></h2><div class="grid">${cars.map(c=>`<button class="car"><div class="ph" data-t="${c.n}">بيحمّل…</div><div><b dir="ltr">${c.n}</b><span class="mut">${price(c.n)}</span></div></button>`).join('')}</div>`;
+s.querySelectorAll('.car').forEach((b,i)=>b.onclick=()=>open_(cars[i]));s.querySelector('.all').onclick=e=>loadAll(x,s,e.target);main.append(s);seen.observe(s)})}
+async function loadAll(x,s,btn){btn.disabled=true;btn.textContent='بيحمّل…';
+const name={'SsangYong / KGM':'SsangYong','RAM':'Ram Trucks','DS':'DS Automobiles'}[x.b]||x.b;
+const q=`SELECT ?l (SAMPLE(?i) AS ?img) WHERE{?b rdfs:label "${name}"@en. ?m wdt:P1716|wdt:P176 ?b; wdt:P31 wd:Q3231690; rdfs:label ?l. FILTER(lang(?l)="en") OPTIONAL{?m wdt:P18 ?i}} GROUP BY ?l ORDER BY ?l`;
+try{const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q));if(!r.ok)throw r.status;
+const have=new Set(x.cars.map(c=>c.n)),rows=(await r.json()).results.bindings.filter(o=>!have.has(o.l.value));
+rows.forEach(o=>{const n=o.l.value,b=document.createElement('button');b.className='car';b.innerHTML='<div class="ph">مفيش صورة</div><div><b dir="ltr"></b><span class="mut"></span></div>';
+b.querySelector('b').textContent=n;b.querySelector('span').textContent=price(n);
+if(o.img)put(b.querySelector('.ph'),o.img.value.replace('http:','https:')+'?width=640');
+b.onclick=()=>open_({n,e:false,b:x.b});s.querySelector('.grid').append(b)});
+btn.textContent=rows.length?`اتضاف ${rows.length} موديل`:'مفيش موديلات تانية في المصدر'}catch{btn.disabled=false;btn.textContent='ماتحملش، جرّب تاني'}}
+let token=0;
+async function open_(c,tab=0,stage=0){const d=$('dialog'),sp=SPEC[c.n],id=++token,turbo=/turbo/.test(sp?.[1]||''),mods=c.e?[['ستوك',1]]:[['ستوك',1],['Stage 1',turbo?1.15:1.04],['Stage 2',turbo?1.25:1.08]];
+d.innerHTML=`<nav>${['من برّه','من جوه','الموتور','التعديل'].map((t,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')}<button data-x>إغلاق</button></nav><h2 dir="ltr">${c.n}</h2>
+${tab<3?'<div class="ph">بيحمّل…</div><a class="mut src" target="_blank" rel="noopener"></a>':`<nav>${mods.map((m,i)=>`<button data-s="${i}" class="${i===stage?'on':''}">${m[0]}${sp?' · '+Math.round(sp[0]*m[1])+' hp':''}</button>`).join('')}</nav><p class="mut">أرقام التعديل تقديرية. التعديل ممكن يلغي الضمان ويخالف الترخيص.</p>`}
+<p>${sp?`الأحصنة: ${sp[0]} hp · المحرك: ${sp[1]}`:'مواصفات المحرك لسه مش متراجعة'}</p><p>${price(c.n)}</p><a class="wa" target="_blank" rel="noopener" href="https://wa.me/201287969828?text=${encodeURIComponent('عايز أشتري '+c.n)}">اطلبها على واتساب</a>`;
+d.onclick=e=>{const t=e.target.dataset;if(t.tab)open_(c,+t.tab);else if(t.s)open_(c,3,+t.s);else if('x'in t)d.close()};
+if(!d.open)d.showModal();if(tab>2)return;const box=d.querySelector('.ph');
+try{let src,page;if(tab===0){const j=await api('en.wikipedia.org','redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=1280&titles='+encodeURIComponent(c.n));src=Object.values(j.query.pages)[0].thumbnail?.source;page='https://en.wikipedia.org/wiki/'+encodeURIComponent(c.n)}
+else{const j=await api('commons.wikimedia.org','generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=1280&gsrsearch='+encodeURIComponent(c.n+(tab===1?' interior':' engine')));const f=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).find(p=>p.imageinfo[0].mime==='image/jpeg');src=f?.imageinfo[0].thumburl;page=f?.imageinfo[0].descriptionurl}
+if(id!==token)return;put(box,src);const a=d.querySelector('.src');if(page){a.href=page;a.textContent='مصدر الصورة'}}catch{if(id===token)box.innerHTML=FAIL}}
+[...new Set(brands.map(b=>b.c))].forEach(c=>$('#country').add(new Option(c,c)));
+$('#q').oninput=$('#country').onchange=render;$('#ev').onclick=e=>{ev=!ev;e.target.classList.toggle('on',ev);render()};
+render();
+</script><script>
+(()=>{const btn=document.getElementById('snd');let ctx,out,noise,on=false,timer;btn.textContent='🏎️ صوت المحركات';
+function init(){if(ctx)return;ctx=new AudioContext();out=ctx.createDynamicsCompressor();out.connect(ctx.destination);
+noise=ctx.createBuffer(1,ctx.sampleRate/5,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3}
+function pop(t){const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=noise;f.type='lowpass';f.frequency.value=900+Math.random()*1500;g.gain.value=.5;n.connect(f).connect(g).connect(out);n.start(t)}
+// محرك: pts = [ثانية, تردد الإشعال, قوة]
+function engine(start,pts,rough){const end=start+pts[pts.length-1][0],g=ctx.createGain(),f=ctx.createBiquadFilter(),sh=ctx.createWaveShaper(),am=ctx.createGain();
+sh.curve=Float32Array.from({length:256},(_,i)=>Math.tanh((i/128-1)*4));f.type='lowpass';f.Q.value=3;
+const os=[[.5,'sawtooth',.5],[1,'sawtooth',.6],[1.01,'square',.25],[2,'sawtooth',.2]].map(([m,type,v])=>{const o=ctx.createOscillator(),k=ctx.createGain();o.type=type;k.gain.value=v;o.connect(k).connect(sh);return[o,m]});
+const lfo=ctx.createOscillator(),depth=ctx.createGain();depth.gain.value=rough;lfo.connect(depth).connect(am.gain);
+sh.connect(f).connect(am).connect(g).connect(out);g.gain.setValueAtTime(0,start);
+os.forEach(([o,m])=>o.frequency.setValueAtTime(pts[0][1]*m,start));lfo.frequency.setValueAtTime(pts[0][1]/4,start);pts.forEach(([t,hz,v])=>{const at=start+t;os.forEach(([o,m])=>o.frequency.linearRampToValueAtTime(hz*m,at));lfo.frequency.linearRampToValueAtTime(hz/4,at);f.frequency.linearRampToValueAtTime(300+hz*9,at);g.gain.linearRampToValueAtTime(v*.3,at)});
+[...os.map(x=>x[0]),lfo].forEach(o=>{o.start(start);o.stop(end+.05)});return end}
+const crackle=t=>{for(let i=0;i<7;i++)pop(t+i*.07+Math.random()*.05)};
+const CARS=[
+// V10 زي الهوراكان: تشغيل وتفويلتين وغيارات
+t=>{t=engine(t,[[0,60,.2],[.25,230,1],[.9,85,.6],[1.2,85,.6],[1.4,380,1],[1.9,100,.6],[2.1,100,.6],[2.3,460,1],[2.9,95,.4]],.25);crackle(t-.55);
+[[110,420],[260,480],[320,540],[370,600]].forEach(([lo,hi])=>t=engine(t,[[0,lo,.7],[.9,hi,1],[.98,hi*.7,.2]],.15));crackle(t);return t+.8},
+// V8 أمريكاني تقيل
+t=>{t=engine(t,[[0,45,.5],[.3,160,1],[.8,50,.7],[1.2,210,1],[1.8,48,.7],[2.2,48,.7]],.8);[[60,200],[120,240],[150,280]].forEach(([lo,hi])=>t=engine(t,[[0,lo,.8],[1.1,hi,1],[1.2,hi*.7,.2]],.7));crackle(t);return t+.8},
+// V12 صويت عالي
+t=>{t=engine(t,[[0,120,.4],[.2,520,1],[.6,140,.5],[.8,600,1],[1.3,130,.4]],.08);[[180,600],[370,680],[450,760]].forEach(([lo,hi])=>t=engine(t,[[0,lo,.7],[1,hi,1],[1.05,hi*.75,.2]],.08));crackle(t);return t+1}];
+let i=0;function play(){if(!on)return;const t=ctx.currentTime+.05,end=CARS[i++%3](t);timer=setTimeout(play,(end-t)*1000)}
+function set(v){on=v;btn.classList.toggle('on',v);btn.textContent=v?'🔇 اقفل الصوت':'🏎️ صوت المحركات';clearTimeout(timer);
+if(v){init();ctx.resume();play()}else{ctx.close();ctx=null}}
+btn.onclick=()=>set(!on);
+const first=e=>{removeEventListener('pointerdown',first);removeEventListener('keydown',first);if(!on&&e.target!==btn)set(true)};
+addEventListener('pointerdown',first);addEventListener('keydown',first)})();
+</script>
+</body></html>
